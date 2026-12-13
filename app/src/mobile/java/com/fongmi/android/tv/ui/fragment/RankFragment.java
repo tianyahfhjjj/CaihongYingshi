@@ -17,6 +17,8 @@ import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterRankBinding;
 import com.fongmi.android.tv.databinding.FragmentRankBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
+import com.fongmi.android.tv.api.SiteApi;
+import com.fongmi.android.tv.ui.BuiltinCatalog;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
@@ -46,14 +48,21 @@ public class RankFragment extends BaseFragment {
         mBinding.recycler.setAdapter(mAdapter = new RankAdapter());
         SiteViewModel viewModel = new ViewModelProvider(this).get(SiteViewModel.class);
         viewModel.getResult().observe(getViewLifecycleOwner(), result -> {
-            mAdapter.setData(result.getList());
-            mBinding.empty.setVisibility(result.getList().isEmpty() ? View.VISIBLE : View.GONE);
+            mAdapter.setData(result.getList().isEmpty() ? BuiltinCatalog.recommended() : result.getList());
+            mBinding.empty.setVisibility(View.GONE);
         });
-        viewModel.homeContent();
+        if (android.text.TextUtils.isEmpty(VodConfig.getUrl())) {
+            mAdapter.setData(BuiltinCatalog.recommended());
+            mBinding.empty.setVisibility(View.GONE);
+        } else viewModel.homeContent();
     }
 
     private void onItemClick(Vod item) {
         if (item.isAction() || item.isFolder()) return;
+        if (item.getId() != null && item.getId().startsWith("https://archive.org/download/")) {
+            VideoActivity.start(requireActivity(), SiteApi.PUSH, item.getId(), item.getName(), item.getPic());
+            return;
+        }
         String key = VodConfig.get().getHome().getKey();
         if (VodConfig.get().getHome().isIndex()) SearchActivity.start(requireActivity(), item.getName());
         else VideoActivity.start(requireActivity(), key, item.getId(), item.getName(), item.getPic());

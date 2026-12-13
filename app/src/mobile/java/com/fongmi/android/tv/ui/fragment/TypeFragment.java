@@ -21,6 +21,8 @@ import com.fongmi.android.tv.bean.Value;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.FragmentTypeBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
+import com.fongmi.android.tv.api.SiteApi;
+import com.fongmi.android.tv.ui.BuiltinCatalog;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.HomeSectionAdapter;
@@ -158,6 +160,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
         mAdapter.clear(() -> {
             if (!mBinding.swipeLayout.isRefreshing()) mBinding.progressLayout.showProgress();
             if (isHome()) setAdapter(getParent().getResult());
+            else if (BuiltinCatalog.isBuiltin(getTypeId())) setAdapter(BuiltinCatalog.categoryResult(getTypeId()));
             else getVideo(getTypeId(), "1");
         });
     }
@@ -215,7 +218,9 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
 
     @Override
     public void onItemClick(Vod item) {
-        if (item.isAction()) {
+        if (item.getId() != null && item.getId().startsWith("https://archive.org/download/")) {
+            VideoActivity.start(requireActivity(), SiteApi.PUSH, item.getId(), item.getName(), item.getPic());
+        } else if (item.isAction()) {
             mViewModel.action(getKey(), item.getAction());
         } else if (item.isFolder()) {
             getParent().openFolder(item.getId(), mExtends);

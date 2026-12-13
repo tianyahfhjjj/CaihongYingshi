@@ -46,6 +46,7 @@ import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
 import com.fongmi.android.tv.ui.activity.KeepActivity;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
+import com.fongmi.android.tv.ui.BuiltinCatalog;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.ApkPushDialog;
@@ -161,6 +162,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
 
     private void setAdapter(Result result) {
         if (mWeb != null && mWeb.isVisible()) return;
+        if (result.getList().isEmpty() && result.getTypes().isEmpty()) result = BuiltinCatalog.result();
         if (!result.getList().isEmpty()) mBinding.searchHint.setText(result.getList().get(0).getName());
         mAdapter.addAll(mResult = result);
         notifyPagerAdapter();
@@ -311,7 +313,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         clearPagerTypes();
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
         setFabVisible(0);
-        mViewModel.homeContent();
+        if (TextUtils.isEmpty(VodConfig.getUrl())) setAdapter(BuiltinCatalog.result());
+        else mViewModel.homeContent();
     }
 
     private void loadHome() {

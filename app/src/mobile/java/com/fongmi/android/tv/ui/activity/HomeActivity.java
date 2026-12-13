@@ -151,20 +151,16 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
             public void error(String msg) {
                 checkAction(getIntent());
                 showImportGuide();
-                StateEvent.empty();
-                Notify.show(msg);
+                if (!TextUtils.isEmpty(VodConfig.getUrl())) {
+                    StateEvent.empty();
+                    Notify.show(msg);
+                }
             }
         };
     }
 
     private void showImportGuide() {
-        if (!TextUtils.isEmpty(VodConfig.getUrl())) return;
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("欢迎使用彩虹影视")
-                .setMessage("还没有导入片源接口，所以暂时没有片子。点「导入接口」粘贴接口地址即可开始看；之后可在设置里管理多个接口（一键切换）。")
-                .setPositiveButton("导入接口", (dialog, which) -> com.fongmi.android.tv.ui.dialog.ConfigDialog.create().vod().show(getSupportFragmentManager(), null))
-                .setNegativeButton("稍后", null)
-                .show();
+        // 内置合法免费片源默认有片，不再弹导入引导；导入接口在设置/我的里可选。
     }
 
     private void loadLive(String url) {
