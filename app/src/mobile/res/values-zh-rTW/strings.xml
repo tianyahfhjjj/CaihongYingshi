@@ -6,6 +6,8 @@
 
     <!-- Nav -->
     <string name="nav_vod">點播</string>
+    <string name="nav_keep">追劇</string>
+    <string name="nav_history">歷史</string>
     <string name="nav_live">直播</string>
     <string name="nav_setting">設定</string>
 

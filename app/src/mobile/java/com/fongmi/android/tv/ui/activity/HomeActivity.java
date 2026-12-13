@@ -138,15 +138,27 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
             @Override
             public void success() {
                 checkAction(getIntent());
+                showImportGuide();
             }
 
             @Override
             public void error(String msg) {
                 checkAction(getIntent());
+                showImportGuide();
                 StateEvent.empty();
                 Notify.show(msg);
             }
         };
+    }
+
+    private void showImportGuide() {
+        if (!TextUtils.isEmpty(VodConfig.getUrl())) return;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("欢迎使用彩虹影视")
+                .setMessage("还没有导入片源接口，所以暂时没有片子。点「导入接口」粘贴接口地址即可开始看；之后可在设置里管理多个接口（一键切换）。")
+                .setPositiveButton("导入接口", (dialog, which) -> com.fongmi.android.tv.ui.dialog.ConfigDialog.create().vod().show(getSupportFragmentManager(), null))
+                .setNegativeButton("稍后", null)
+                .show();
     }
 
     private void loadLive(String url) {
@@ -160,6 +172,8 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     private void setNavigation() {
         mBinding.navigation.getMenu().findItem(R.id.vod).setVisible(true);
+        mBinding.navigation.getMenu().findItem(R.id.keep).setVisible(true);
+        mBinding.navigation.getMenu().findItem(R.id.history).setVisible(true);
         mBinding.navigation.getMenu().findItem(R.id.setting).setVisible(true);
         mBinding.navigation.getMenu().findItem(R.id.live).setVisible(LiveConfig.hasUrl());
     }
@@ -233,6 +247,8 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         setNavigationVisible(true);
         if (item.getItemId() == R.id.setting) return mManager.change(1);
         if (item.getItemId() == R.id.vod) return mManager.change(0);
+        if (item.getItemId() == R.id.keep) { KeepActivity.start(this); return false; }
+        if (item.getItemId() == R.id.history) { HistoryActivity.start(this); return false; }
         if (item.getItemId() == R.id.live) return openLive();
         return false;
     }

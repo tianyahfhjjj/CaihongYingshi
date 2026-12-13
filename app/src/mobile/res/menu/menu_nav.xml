@@ -8,6 +8,16 @@
         android:visible="false" />
 
     <item
+        android:id="@+id/keep"
+        android:icon="@drawable/ic_action_keep"
+        android:title="@string/nav_keep" />
+
+    <item
+        android:id="@+id/history"
+        android:icon="@drawable/ic_action_history"
+        android:title="@string/nav_history" />
+
+    <item
         android:id="@+id/live"
         android:icon="@drawable/ic_nav_live"
         android:title="@string/nav_live"

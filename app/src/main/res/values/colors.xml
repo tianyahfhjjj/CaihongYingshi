@@ -34,4 +34,5 @@
     <color name="white_80">#CCFFFFFF</color>
     <color name="white_90">#E6FFFFFF</color>
 
+    <color name="ic_launcher_background">#141824</color>
 </resources>

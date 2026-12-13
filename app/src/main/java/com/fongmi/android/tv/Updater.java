@@ -50,7 +50,7 @@ public class Updater implements UpdateListener, UpdateTransfer.Callback {
     // GitHub serves assets under /releases/latest/download/ and answers 404 on
     // /releases/latest/<file> — which is what this class used to build, leaving the
     // GitHub route dead and silently covered by the mirrors.
-    private static final String GITHUB_RELEASE = "https://github.com/motao123/webtv/releases/latest";
+    private static final String GITHUB_RELEASE = "https://github.com/tianyahfhjjj/CaihongYingshi/releases/latest";
     private static final String CNB_RELEASE = "https://cnb.cool/code_free/webtv/-/git/raw/main/apk";
     // A dead route is much rarer than a transient network error: retry the same
     // source this many times (resuming from the partial file) before failing over.
@@ -93,6 +93,8 @@ public class Updater implements UpdateListener, UpdateTransfer.Callback {
     }
 
     public void start(FragmentActivity activity) {
+        // 彩虹影视：禁用上游更新检查，更新走自有仓库 Release，避免误装上游包。
+        if (true) return;
         this.activity = activity;
         if (!Setting.getUpdate()) return;
         Task.execute(() -> doInBackground(activity));
