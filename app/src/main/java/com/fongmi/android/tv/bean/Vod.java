@@ -151,6 +151,10 @@ public class Vod implements Parcelable, Diffable<Vod> {
         this.vodPic = vodPic;
     }
 
+    public void setRemarks(String vodRemarks) {
+        this.vodRemarks = vodRemarks;
+    }
+
     public String getRemarks() {
         return TextUtils.isEmpty(vodRemarks) ? "" : vodRemarks.trim();
     }
