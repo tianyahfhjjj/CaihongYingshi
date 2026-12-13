@@ -23,6 +23,7 @@ import com.fongmi.android.tv.databinding.FragmentTypeBinding;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
+import com.fongmi.android.tv.ui.adapter.HomeSectionAdapter;
 import com.fongmi.android.tv.ui.adapter.VodAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomScroller;
@@ -38,6 +39,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     private CustomScroller mScroller;
     private SiteViewModel mViewModel;
     private VodAdapter mAdapter;
+    private HomeSectionAdapter mSectionAdapter;
 
     public static TypeFragment newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder, int y) {
         Bundle args = new Bundle();
@@ -116,6 +118,20 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     private void setStyle(Style style) {
+        if (isHome()) {
+            int width = (ResUtil.getScreenWidth(requireActivity()) - ResUtil.dp2px(52)) / 3;
+            int[] size = new int[]{width, (int) (width / 0.75f)};
+            mBinding.recycler.setAdapter(mSectionAdapter = new HomeSectionAdapter(this, () -> getParent().goFirstCategory(), size));
+            GridLayoutManager manager = new GridLayoutManager(getContext(), 3);
+            manager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+                @Override
+                public int getSpanSize(int position) {
+                    return mSectionAdapter.isHeader(position) ? 3 : 1;
+                }
+            });
+            mBinding.recycler.setLayoutManager(manager);
+            return;
+        }
         mBinding.recycler.setAdapter(mAdapter = new VodAdapter(this, style, Product.getSpec(requireActivity(), style)));
         mBinding.recycler.setLayoutManager(style.isList() ? new LinearLayoutManager(requireActivity()) : new GridLayoutManager(getContext(), Product.getColumn(requireActivity(), style)));
     }
@@ -127,11 +143,18 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     private void getHome() {
-        mAdapter.clear(() -> mViewModel.homeContent());
+        if (mSectionAdapter != null) mSectionAdapter.clear();
+        mViewModel.homeContent();
     }
 
     private void getVideo() {
         mScroller.reset();
+        if (isHome()) {
+            if (mSectionAdapter != null) mSectionAdapter.clear();
+            if (!mBinding.swipeLayout.isRefreshing()) mBinding.progressLayout.showProgress();
+            setAdapter(getParent().getResult());
+            return;
+        }
         mAdapter.clear(() -> {
             if (!mBinding.swipeLayout.isRefreshing()) mBinding.progressLayout.showProgress();
             if (isHome()) setAdapter(getParent().getResult());
@@ -149,7 +172,9 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
         mBinding.progressLayout.showContent(first, size);
         mBinding.swipeLayout.setRefreshing(false);
         mScroller.endLoading(result);
-        if (size > 0) addVideo(result);
+        if (isHome()) {
+            if (mSectionAdapter != null) mSectionAdapter.setData(result.getList());
+        } else if (size > 0) addVideo(result);
     }
 
     private void addVideo(Result result) {

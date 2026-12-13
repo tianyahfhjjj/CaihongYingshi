@@ -36,6 +36,7 @@ import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.receiver.ShortcutReceiver;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.service.PlaybackService;
+import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.custom.FragmentStateManager;
 import com.fongmi.android.tv.ui.fragment.SettingEnhanceFragment;
@@ -43,6 +44,9 @@ import com.fongmi.android.tv.ui.fragment.SettingDanmakuFragment;
 import com.fongmi.android.tv.ui.fragment.SettingDecodeFragment;
 import com.fongmi.android.tv.ui.fragment.SettingFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPlayerFragment;
+import com.fongmi.android.tv.ui.fragment.MineFragment;
+import com.fongmi.android.tv.ui.fragment.RankFragment;
+import com.fongmi.android.tv.ui.fragment.ShareFragment;
 import com.fongmi.android.tv.ui.fragment.VodFragment;
 import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.Notify;
@@ -92,7 +96,6 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     @Override
     protected void initEvent() {
-        mBinding.navigation.findViewById(R.id.live).setOnLongClickListener(this::addShortcut);
     }
 
     private void checkAction(Intent intent) {
@@ -122,6 +125,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
             case 3 -> SettingEnhanceFragment.newInstance();
             case 4 -> SettingDanmakuFragment.newInstance();
             case 5 -> SettingDecodeFragment.newInstance();
+            case 6 -> RankFragment.newInstance();
+            case 7 -> ShareFragment.newInstance();
+            case 8 -> MineFragment.newInstance();
             default -> null;
         });
         if (savedInstanceState == null) change(0);
@@ -171,11 +177,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     }
 
     private void setNavigation() {
-        mBinding.navigation.getMenu().findItem(R.id.vod).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.keep).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.history).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.setting).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.live).setVisible(LiveConfig.hasUrl());
+        // 底部五项固定显示：首页/排行/找片/推广/我的
     }
 
     private boolean openLive() {
@@ -193,7 +195,8 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     public void change(int position) {
         resetVodFullscreen();
         setNavigationVisible(true);
-        if (position < 2) mBinding.navigation.setSelectedItemId(position == 0 ? R.id.vod : R.id.setting);
+        if (position == 0) mBinding.navigation.setSelectedItemId(R.id.vod);
+        else if (position == 1) mManager.change(1);
         else mManager.change(position);
     }
 
@@ -245,11 +248,11 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         resetVodFullscreen();
         setNavigationVisible(true);
-        if (item.getItemId() == R.id.setting) return mManager.change(1);
         if (item.getItemId() == R.id.vod) return mManager.change(0);
-        if (item.getItemId() == R.id.keep) { KeepActivity.start(this); return false; }
-        if (item.getItemId() == R.id.history) { HistoryActivity.start(this); return false; }
-        if (item.getItemId() == R.id.live) return openLive();
+        if (item.getItemId() == R.id.rank) return mManager.change(6);
+        if (item.getItemId() == R.id.find) { SearchActivity.start(this); return false; }
+        if (item.getItemId() == R.id.share) return mManager.change(7);
+        if (item.getItemId() == R.id.mine) return mManager.change(8);
         return false;
     }
 
@@ -284,6 +287,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         } else if (mManager.isVisible(2) || mManager.isVisible(3) || mManager.isVisible(4) || mManager.isVisible(5)) {
             change(1);
         } else if (mManager.isVisible(1)) {
+            mManager.change(8);
+            mBinding.navigation.setSelectedItemId(R.id.mine);
+        } else if (mManager.isVisible(6) || mManager.isVisible(7) || mManager.isVisible(8)) {
             change(0);
         } else if (mManager.canBack(0)) {
             showExitConfirmation();

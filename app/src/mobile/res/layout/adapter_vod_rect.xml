@@ -4,36 +4,42 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    android:foreground="@drawable/shape_vod">
+    android:layout_margin="6dp">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/image"
         android:layout_width="match_parent"
         android:layout_height="80dp"
-        android:background="@color/black_20"
-        app:shapeAppearanceOverlay="@style/Vod.Grid" />
+        android:background="@color/black_10"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/Vod.Grid.Large" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/year"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_margin="6dp"
         android:background="@drawable/shape_vod_year"
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp"
         android:singleLine="true"
-        android:textColor="@color/text_year"
-        android:textSize="12sp"
+        android:textColor="@color/white"
+        android:textSize="11sp"
         android:visibility="gone"
-        tools:text="2022"
+        tools:text="2026"
         tools:visibility="visible" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/site"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_margin="6dp"
         android:background="@drawable/shape_vod_site"
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp"
         android:singleLine="true"
-        android:textColor="@color/text_site"
-        android:textSize="12sp"
+        android:textColor="@color/white"
+        android:textSize="11sp"
         android:visibility="gone"
         tools:text="泥巴"
         tools:visibility="visible" />
@@ -42,30 +48,34 @@
         android:id="@+id/remark"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/name"
-        android:layout_marginEnd="16dp"
-        android:background="@drawable/shape_vod_remark"
+        android:layout_alignEnd="@id/image"
+        android:layout_alignBottom="@id/image"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
+        android:ellipsize="end"
+        android:maxWidth="110dp"
+        android:shadowColor="#CC000000"
+        android:shadowDx="1"
+        android:shadowDy="1"
+        android:shadowRadius="3"
         android:singleLine="true"
-        android:textColor="@color/text_remark"
+        android:textColor="@color/white"
         android:textSize="12sp"
-        tools:text="1080p" />
+        tools:text="更新至11集" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/image"
-        android:layout_alignStart="@+id/image"
-        android:layout_alignEnd="@+id/image"
-        android:background="@drawable/shape_vod_name"
+        android:layout_below="@id/image"
+        android:layout_alignStart="@id/image"
+        android:layout_alignEnd="@id/image"
+        android:layout_marginTop="7dp"
         android:ellipsize="end"
-        android:gravity="center"
+        android:gravity="start"
         android:maxLines="1"
-        android:textColor="@color/white"
-        app:autoSizeMaxTextSize="14sp"
-        app:autoSizeMinTextSize="12sp"
-        app:autoSizeStepGranularity="1sp"
-        app:autoSizeTextType="uniform"
-        tools:text="蜘蛛人" />
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="15sp"
+        tools:text="云初令" />
 
 </RelativeLayout>

@@ -5,7 +5,7 @@
     <string name="app_history">最近觀看</string>
 
     <!-- Nav -->
-    <string name="nav_vod">點播</string>
+    <string name="nav_vod">首頁</string>
     <string name="nav_keep">追劇</string>
     <string name="nav_history">歷史</string>
     <string name="nav_live">直播</string>
@@ -63,4 +63,8 @@
 
     <string name="live_program_empty">暫無節目預告</string>
     <string name="live_program_current">直播中</string>
+    <string name="nav_rank">排行</string>
+    <string name="nav_find">找片</string>
+    <string name="nav_share">推廣</string>
+    <string name="nav_mine">我的</string>
 </resources>

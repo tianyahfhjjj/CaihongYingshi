@@ -111,7 +111,6 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     @Override
     protected void initView() {
         EventBus.getDefault().register(this);
-        mBinding.title.setSelected(true);
         mHomeWebTopMargin = ((ViewGroup.MarginLayoutParams) mBinding.homeWeb.getLayoutParams()).topMargin;
         ViewCompat.setOnApplyWindowInsetsListener(mBinding.getRoot(), (v, insets) -> {
             applyWebHomeViewport(WebHomeViewport.from(insets, mWebFullscreen ? WebHomeChrome.IMMERSIVE : WebHomeChrome.NORMAL, 0));
@@ -122,26 +121,18 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         setViewModel();
         showProgress();
         setTitle();
-        setLogo();
     }
 
     @Override
     protected void initEvent() {
         mBinding.top.setOnClickListener(this::onTop);
-        mBinding.logo.setOnClickListener(this::onLogo);
         mBinding.link.setOnClickListener(this::onLink);
-        mBinding.title.setOnClickListener(this::onSite);
-        mBinding.title.setOnLongClickListener(this::reloadConfig);
+        mBinding.searchBox.setOnClickListener(v -> SearchActivity.start(requireActivity()));
+        mBinding.searchBox.setOnLongClickListener(v -> { onSite(v); return true; });
+        mBinding.historyBtn.setOnClickListener(v -> HistoryActivity.start(requireActivity()));
+        mBinding.downloadBtn.setOnClickListener(v -> KeepActivity.start(requireActivity()));
         mBinding.filter.setOnClickListener(this::onFilter);
         mBinding.filter.setOnLongClickListener(this::onLink);
-        mBinding.toolbar.setOnMenuItemClickListener(this::onMenuItemClick);
-        mBinding.toolbar.post(this::setSearchLongClick);
-        mBinding.appBar.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
-            float factor = Math.abs(verticalOffset * 1f / appBarLayout.getTotalScrollRange());
-            int padding = (int) (ResUtil.dp2px(12) * factor);
-            if (mBinding.type.getPaddingTop() == padding) return;
-            mBinding.type.setPadding(mBinding.type.getPaddingStart(), padding, mBinding.type.getPaddingEnd(), mBinding.type.getPaddingBottom());
-        });
         mBinding.pager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
             public void onPageSelected(int position) {
@@ -170,6 +161,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
 
     private void setAdapter(Result result) {
         if (mWeb != null && mWeb.isVisible()) return;
+        if (!result.getList().isEmpty()) mBinding.searchHint.setText(result.getList().get(0).getName());
         mAdapter.addAll(mResult = result);
         notifyPagerAdapter();
         setFabVisible(0);
@@ -200,9 +192,14 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     }
 
     private void setTitle() {
-        List<String> items = Arrays.asList(getHome().getName(), getConfig().getName(), getString(R.string.app_name));
-        Optional<String> optional = items.stream().filter(s -> !TextUtils.isEmpty(s)).findFirst();
-        optional.ifPresent(s -> mBinding.title.setText(s));
+        if (TextUtils.isEmpty(mBinding.searchHint.getText())) mBinding.searchHint.setText("搜索影片");
+    }
+
+    public void goFirstCategory() {
+        if (mAdapter.getItemCount() > 1) {
+            mBinding.pager.setCurrentItem(1);
+            mAdapter.setSelected(1);
+        }
     }
 
     private void onTop(View view) {
@@ -217,9 +214,6 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         return true;
     }
 
-    private void onLogo(View view) {
-        HistoryDialog.create().vod().readOnly().show(this);
-    }
 
     private void onSite(View view) {
         SiteDialog.create().change().show(this);
@@ -254,18 +248,6 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         if (mAdapter.getItemCount() > 0) FilterDialog.create().filter(mAdapter.get(mBinding.pager.getCurrentItem()).getFilters()).show(this);
     }
 
-    private boolean onMenuItemClick(MenuItem item) {
-        if (item.getItemId() == R.id.refresh) {
-            if (mWeb != null && mWeb.isVisible()) mWeb.reload();
-            else homeContent();
-        } else if (item.getItemId() == R.id.keep) KeepActivity.start(requireActivity());
-        else if (item.getItemId() == R.id.search) SearchActivity.start(requireActivity());
-        else if (item.getItemId() == R.id.history) HistoryActivity.start(requireActivity());
-        else if (item.getItemId() == R.id.sync) OneKeySyncDialog.create().show(requireActivity());
-        else if (item.getItemId() == R.id.push_apk) ApkPushDialog.create().listener(this::onApkDeviceSelected).show(requireActivity());
-        else if (item.getItemId() == R.id.push_play) PushPlayDialog.create().listener(this::onPushPlayDeviceSelected).show(requireActivity());
-        return true;
-    }
 
     private void onApkSelected(Uri uri) {
         Device device = pendingApkDevice;
@@ -303,14 +285,6 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         });
     }
 
-    private void setSearchLongClick() {
-        View search = mBinding.toolbar.findViewById(R.id.search);
-        if (search == null) return;
-        search.setOnLongClickListener(view -> {
-            SearchActivity.start(requireActivity(), "", getHome().getKey());
-            return true;
-        });
-    }
 
     private void showProgress() {
         mBinding.progress.getRoot().setVisibility(View.VISIBLE);
@@ -366,13 +340,9 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         return mResult == null ? new Result() : mResult;
     }
 
-    private void setLogo() {
-        ImgUtil.logo(mBinding.logo);
-    }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onConfigEvent(ConfigEvent event) {
-        if (event.type() == ConfigEvent.Type.VOD) setLogo();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -426,7 +396,6 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 showProgress();
                 hideContent();
                 setTitle();
-                setLogo();
             }
 
             @Override

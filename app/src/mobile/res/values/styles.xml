@@ -21,7 +21,7 @@
         <item name="colorOutlineVariant">@color/theme_outline_variant</item>
         <item name="colorControlHighlight">@color/theme_control_highlight</item>
         <item name="android:colorAccent">@color/theme_primary</item>
-        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:statusBarColor">@color/status_bar</item>
         <item name="android:navigationBarColor">@color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
@@ -38,7 +38,7 @@
     </style>
 
     <style name="Widget.WebTV.BottomNavigationView.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/theme_primary_container</item>
+        <item name="android:color">@color/transparent</item>
     </style>
 
     <style name="Theme.Crash" parent="Theme.Base">
