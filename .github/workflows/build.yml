@@ -1,0 +1,89 @@
+name: Build Caihong Yingshi APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'app/**'
+      - 'catvod/**'
+      - 'chaquo/**'
+      - 'quickjs/**'
+      - 'third_party/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK 37
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;37.0.0
+
+      - name: Write local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Set up host Python 3.10 (Chaquopy)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Expose python3.10
+        run: |
+          PYTHON_DIR="$(dirname "$(command -v python)")"
+          command -v python3.10 >/dev/null || ln -sf "$(command -v python)" "$PYTHON_DIR/python3.10"
+          python3.10 --version
+
+      - name: Build mobile full arm64 debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleMobileFullArm64_v8aDebug --stacktrace 2>&1 | tee build.log
+
+      - name: Collect APK
+        if: success()
+        run: |
+          mkdir -p dist
+          find app/build/outputs/apk -name '*.apk' -print
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          cp "$APK" dist/caihong-yingshi-1.0.0-arm64-v8a.apk
+          cd dist && sha256sum caihong-yingshi-1.0.0-arm64-v8a.apk > SHA256SUMS.txt && cat SHA256SUMS.txt && ls -la
+
+      - name: Publish Release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 彩虹影视 v1.0.0
+          files: |
+            dist/caihong-yingshi-1.0.0-arm64-v8a.apk
+            dist/SHA256SUMS.txt
+
+      - name: Surface failure tail
+        if: failure()
+        run: |
+          echo "::error::$(tail -60 build.log 2>/dev/null | tr '\n' ' ' | cut -c1-4000)"
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 7
